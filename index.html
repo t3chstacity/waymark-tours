@@ -1,0 +1,902 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Waymark Journeys</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Compare stays, book guided tours and plan trips to over 60 countries with Waymark Journeys.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: boarding-pass motif — sticky nav, search "ticket" hero, card grids, split booking form + live itinerary stub */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --surface-2:#E8EDEB; --ink:#13212F; --muted:#56656F;
+  --line:#D5DDDA; --accent:#E39A2D; --accent-ink:#3A2300; --teal:#1E6B67; --teal-soft:#D7EAE8;
+  --danger:#B3322A; --ok:#1E7A4C;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:14px; --shadow:0 1px 2px rgba(19,33,47,.06),0 8px 24px rgba(19,33,47,.08);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E161D; --surface:#16212A; --surface-2:#1E2C36; --ink:#E7EEF0; --muted:#9AAAB3;
+  --line:#2A3A45; --accent:#F0AC45; --accent-ink:#2A1800; --teal:#5FC0B8; --teal-soft:#183A3A;
+  --danger:#F07A70; --ok:#5CCB91; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E161D; --surface:#16212A; --surface-2:#1E2C36; --ink:#E7EEF0; --muted:#9AAAB3;
+  --line:#2A3A45; --accent:#F0AC45; --accent-ink:#2A1800; --teal:#5FC0B8; --teal-soft:#183A3A;
+  --danger:#F07A70; --ok:#5CCB91; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+
+/* Header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:20px}
+.brand svg{flex:none}
+.nav-links{display:flex;gap:4px;margin-left:12px}
+.nav-links a{text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:500;color:var(--muted)}
+.nav-links a:hover{color:var(--ink);background:var(--surface-2)}
+.nav-links a[aria-current="page"]{color:var(--ink);background:var(--surface-2)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.select-sm{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s, background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-accent:hover{filter:brightness(1.05)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;cursor:pointer}
+@media (max-width:860px){
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));margin:0}
+  .nav-links.open{display:flex}
+  .menu-btn{display:inline-grid;place-items:center}
+  .nav-right .btn{display:none}
+}
+
+/* Hero */
+.hero{padding-block:56px 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5.6vw,64px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero .lede{margin-top:16px;font-size:18px;color:var(--muted);max-width:52ch}
+.hero-art{position:relative;aspect-ratio:4/3.2;max-width:100%}
+.hero-art .tile{position:absolute;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.hero-art .tile svg{display:block;width:100%;height:100%}
+.hero-art .t1{inset:0 28% 22% 0}
+.hero-art .t2{inset:30% 0 0 46%}
+.stamp{position:absolute;right:6%;top:4%;width:104px;height:104px;border:2px dashed var(--teal);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--teal);font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.08em;transform:rotate(-12deg);background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.stamp b{display:block;font-size:22px}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-art{display:none}}
+
+/* Search ticket */
+.search{margin-top:28px;display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.search .field{padding:12px 16px;border-right:1px dashed var(--line);min-width:0}
+.search label{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.search input,.search select{width:100%;border:0;background:transparent;padding:4px 0 0;font-weight:600;font-size:15px;outline:none}
+.search .go{display:flex;align-items:center;padding:10px}
+.search .go .btn{height:100%;min-height:48px;border-radius:12px;padding:0 22px}
+@media (max-width:860px){
+  .search{grid-template-columns:1fr 1fr}
+  .search .field:first-child{grid-column:1/-1}
+  .search .field{border-bottom:1px dashed var(--line)}
+  .search .go{grid-column:1/-1}
+  .search .go .btn{width:100%}
+}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;color:var(--muted);font-size:13px}
+.trust span{display:inline-flex;gap:6px;align-items:center}
+.trust svg{color:var(--teal)}
+
+/* Sections */
+section.block{padding-block:48px}
+.block-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.block-head h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-top:6px}
+.block-head p{color:var(--muted);max-width:60ch;margin-top:6px}
+.link-more{font-weight:600;color:var(--teal);text-decoration:none;white-space:nowrap}
+.link-more:hover{text-decoration:underline}
+
+/* Destinations */
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.dest{position:relative;border-radius:var(--r);overflow:hidden;background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .2s, box-shadow .2s}
+.dest:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.dest .art{aspect-ratio:16/10;max-width:100%}
+.dest .art svg{width:100%;height:100%;display:block}
+.dest .code{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--ink);font-family:var(--f-mono);font-weight:700;font-size:12px;padding:4px 8px;border-radius:6px;letter-spacing:.06em}
+.dest .body{padding:12px 14px 14px;display:grid;gap:4px}
+.dest h3{font-size:19px}
+.dest .meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}
+
+/* Filters */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:500;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar .spacer{flex:1}
+.result-count{color:var(--muted);font-size:14px}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);grid-column:1/-1}
+
+/* Stays */
+.stay-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.stay{display:flex;flex-direction:column;gap:10px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.stay .art{position:relative;aspect-ratio:1/0.92;max-width:100%;border-radius:var(--r);overflow:hidden}
+.stay .art svg{width:100%;height:100%;display:block;transition:transform .4s}
+.stay:hover .art svg{transform:scale(1.04)}
+.heart{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer;color:#13212F}
+.heart[aria-pressed="true"] svg{fill:#E0453A;stroke:#E0453A}
+.badge{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);color:#13212F;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.stay .row{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.stay h3{font-family:var(--f-body);font-weight:600;font-size:15px;letter-spacing:0}
+.stay .loc{color:var(--muted);font-size:14px}
+.rating{display:inline-flex;gap:4px;align-items:center;font-size:14px;white-space:nowrap}
+.price-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price-line b{font-size:16px}
+.price-line s{color:var(--muted);font-size:13px}
+.deal{font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);padding:2px 6px;border-radius:4px}
+
+/* Tours */
+.tour-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+@media (max-width:400px){.tour-grid{grid-template-columns:1fr}}
+.tour{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.tour .art{aspect-ratio:16/8;max-width:100%;position:relative}
+.tour .art svg{width:100%;height:100%;display:block}
+.tour .days{position:absolute;bottom:10px;left:10px;background:var(--ink);color:var(--bg);font-family:var(--f-mono);font-size:12px;font-weight:700;padding:4px 9px;border-radius:6px}
+.tour .body{padding:16px;display:flex;flex-direction:column;gap:10px}
+.tour h3{font-size:20px}
+.route{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.route i{font-style:normal;color:var(--teal)}
+.tour ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.tour li{font-size:12px;background:var(--teal-soft);color:var(--teal);padding:3px 9px;border-radius:999px;font-weight:600}
+.tour .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.tour .foot small{color:var(--muted);display:block;font-size:12px}
+.tour .foot b{font-size:20px;font-family:var(--f-display)}
+
+/* Why */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.why div{padding:20px;border-radius:var(--r);background:var(--surface-2)}
+.why h3{font-size:18px;margin:10px 0 6px}
+.why p{color:var(--muted);font-size:14px}
+.why svg{color:var(--teal)}
+
+.cta-band{background:var(--ink);color:var(--bg);border-radius:22px;padding:36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta-band h2{font-size:clamp(24px,3vw,34px)}
+.cta-band p{opacity:.8;margin-top:8px;max-width:52ch}
+
+/* Modal */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(760px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,18,26,.55)}
+.modal-art{aspect-ratio:16/7;max-width:100%}
+.modal-art svg{width:100%;height:100%;display:block}
+.modal-body{padding:22px;display:grid;gap:16px}
+.modal-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#13212F;cursor:pointer;font-size:20px}
+.compare{width:100%;border-collapse:collapse;font-size:14px}
+.compare th,.compare td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.compare th{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.compare td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.compare tr.best td{color:var(--ok)}
+.compare tr.best td:first-child::after{content:"Lowest";margin-left:8px;font-family:var(--f-mono);font-size:10px;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.amen{display:flex;flex-wrap:wrap;gap:8px}
+.amen span{font-size:13px;padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+
+/* Booking */
+.book-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:start}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px}
+@media (max-width:500px){.card{padding:20px}}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form .full{grid-column:1/-1}
+@media (max-width:600px){.form{grid-template-columns:1fr}}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f label .req{color:var(--danger)}
+.f .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.f input,.f select,.f textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px;transition:border-color .15s, box-shadow .15s}
+.f textarea{min-height:110px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.f.invalid input,.f.invalid select{border-color:var(--danger)}
+.f .err{display:none;color:var(--danger);font-size:13px;margin-top:5px}
+.f.invalid .err{display:block}
+.phone{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.check input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pass{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+.pass-top{background:var(--teal);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.pass-top .mono{font-size:12px;letter-spacing:.12em}
+.pass-route{display:flex;align-items:center;justify-content:space-between;padding:20px;gap:10px}
+.pass-route .iata{font-family:var(--f-mono);font-size:30px;font-weight:700;line-height:1}
+.pass-route small{display:block;color:var(--muted);font-size:12px;margin-top:4px;max-width:14ch}
+.pass-route .line{flex:1;height:0;border-top:2px dashed var(--line);position:relative}
+.pass-route .line svg{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--surface);color:var(--teal);padding:0 4px}
+.perf{border-top:2px dashed var(--line);position:relative;margin:0 0}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.perf::before{left:-11px}.perf::after{right:-11px}
+.pass dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;margin:0}
+.pass dt{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pass dd{margin:2px 0 0;font-weight:600;word-break:break-word;min-width:0}
+.pass .barcode{height:44px;margin:0 20px 20px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);opacity:.85;border-radius:2px}
+.contact-list{display:grid;gap:12px;margin-top:18px}
+.contact-list div{display:flex;gap:12px;align-items:center;font-size:14px}
+.contact-list svg{color:var(--teal);flex:none}
+.success{text-align:center;display:grid;gap:14px;justify-items:center;padding-block:20px}
+.success .tick{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);display:grid;place-items:center}
+.success .ref{font-family:var(--f-mono);font-size:22px;font-weight:700;letter-spacing:.08em;background:var(--surface-2);padding:8px 16px;border-radius:10px}
+.notice{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:10px 14px;text-align:left;max-width:52ch}
+
+footer{margin-top:40px;border-top:1px solid var(--line);background:var(--surface)}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:28px;padding-block:40px}
+@media (max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid h4{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.foot-grid a{text-decoration:none;color:var(--ink)}
+.foot-grid a:hover{color:var(--teal)}
+.legal{border-top:1px solid var(--line);padding-block:16px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;z-index:80;transition:transform .3s;max-width:calc(100vw - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.page-head{padding-block:40px 8px}
+.page-head h1{font-size:clamp(32px,4.4vw,48px);font-weight:800;margin-top:8px}
+.page-head p{color:var(--muted);margin-top:10px;max-width:60ch;font-size:17px}
+</style>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#home" aria-label="Waymark Journeys home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--teal)"/><path d="M16 6 L20 16 L16 26 L12 16 Z" fill="var(--accent)"/><circle cx="16" cy="16" r="2.4" fill="var(--surface)"/></svg>
+      Waymark
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#stays" data-nav="stays">Stays</a>
+      <a href="#tours" data-nav="tours">Tours</a>
+      <a href="#destinations" data-nav="destinations">Destinations</a>
+      <a href="#book" data-nav="book">Book a trip</a>
+    </nav>
+    <div class="nav-right">
+      <label class="sr" for="currency" style="position:absolute;left:-9999px">Currency</label>
+      <select id="currency" class="select-sm" aria-label="Currency">
+        <option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="KES">KES</option><option value="AED">AED</option>
+      </select>
+      <a class="btn btn-accent" href="#book">Plan my trip</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<div data-view="home">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Stays · Tours · Tailor-made trips</div>
+        <h1>Find your next country, then <em>let us handle the rest.</em></h1>
+        <p class="lede">Compare stays from trusted booking partners, pick a guided tour, or tell our travel planners where you want to go. We arrange trips to more than 60 countries for travellers from anywhere.</p>
+        <form class="search" id="heroSearch" autocomplete="off">
+          <div class="field">
+            <label for="sDest">Where to</label>
+            <input id="sDest" list="destList" placeholder="Country or city">
+          </div>
+          <div class="field">
+            <label for="sIn">Check in</label>
+            <input id="sIn" type="date">
+          </div>
+          <div class="field">
+            <label for="sOut">Check out</label>
+            <input id="sOut" type="date">
+          </div>
+          <div class="field">
+            <label for="sGuests">Guests</label>
+            <select id="sGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select>
+          </div>
+          <div class="go"><button class="btn btn-accent" type="submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button></div>
+        </form>
+        <div class="trust">
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Compare 3 booking partners at once</span>
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Planner reply within 24 hours</span>
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>No booking fees on enquiries</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="tile t1" id="heroT1"></div>
+        <div class="tile t2" id="heroT2"></div>
+        <div class="stamp"><div>ARRIVED<b>NBO</b>NAIROBI</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <div><div class="eyebrow">Trending this season</div><h2>Popular destinations</h2></div>
+        <a class="link-more" href="#destinations">All destinations →</a>
+      </div>
+      <div class="dest-grid" id="homeDest"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <div><div class="eyebrow">Price-compared</div><h2>Stays travellers love</h2><p>We check the same room across our booking partners and show you the lowest nightly rate.</p></div>
+        <a class="link-more" href="#stays">Browse all stays →</a>
+      </div>
+      <div class="stay-grid" id="homeStays"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <div><div class="eyebrow">Guided &amp; all-inclusive</div><h2>Signature tours</h2></div>
+        <a class="link-more" href="#tours">See every tour →</a>
+      </div>
+      <div class="tour-grid" id="homeTours"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><div><div class="eyebrow">How we work</div><h2>Booking with Waymark</h2></div></div>
+      <div class="why">
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Planners in every time zone</h3><p>Enquire from any country. A planner who knows your destination replies by email or phone.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h12M3 18h6"/></svg><h3>One price, compared</h3><p>Stay prices come from several partners side by side, so you never overpay for the same room.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><h3>Pay when you're sure</h3><p>Enquiries are free. You only pay a deposit once your itinerary and prices are confirmed in writing.</p></div>
+        <div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h3>On-trip support</h3><p>A local contact and a 24/7 line for changes, delays and anything unexpected while you travel.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="cta-band">
+        <div><h2>Not sure where to go yet?</h2><p>Tell us your dates, budget and the kind of trip you want. A planner will send you two or three country options with prices.</p></div>
+        <a class="btn btn-accent" href="#book">Start an enquiry</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- STAYS -->
+<div data-view="stays" hidden>
+  <div class="wrap page-head">
+    <div class="eyebrow">Stays</div>
+    <h1>Compare stays worldwide</h1>
+    <p>Villas, lodges, apartments and boutique hotels. Each price is the lowest we found across our partners for one night.</p>
+  </div>
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="chips" id="stayChips" role="group" aria-label="Filter by trip type"></div>
+        <span class="spacer"></span>
+        <input id="stayQuery" class="select-sm" style="border-radius:999px;padding:8px 14px;min-width:0;width:200px;max-width:100%" placeholder="Search country or city" list="destList" aria-label="Search stays">
+        <select id="staySort" class="select-sm" aria-label="Sort stays">
+          <option value="rec">Recommended</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option>
+        </select>
+      </div>
+      <p class="result-count" id="stayCount" style="margin-bottom:14px"></p>
+      <div class="stay-grid" id="allStays"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TOURS -->
+<div data-view="tours" hidden>
+  <div class="wrap page-head">
+    <div class="eyebrow">Tours</div>
+    <h1>Guided tours &amp; packages</h1>
+    <p>Small-group and private tours with accommodation, local guides and ground transport included. Flights can be added on request.</p>
+  </div>
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <div class="toolbar"><div class="chips" id="tourChips" role="group" aria-label="Filter tours by length"></div></div>
+      <div class="tour-grid" id="allTours"></div>
+    </div>
+  </section>
+</div>
+
+<!-- DESTINATIONS -->
+<div data-view="destinations" hidden>
+  <div class="wrap page-head">
+    <div class="eyebrow">Destinations</div>
+    <h1>Where will you go?</h1>
+    <p>Choose a country to send an enquiry straight to the planner who covers it. Best months are shown for good weather.</p>
+  </div>
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="chips" id="regionChips" role="group" aria-label="Filter by region"></div>
+      </div>
+      <div class="dest-grid" id="allDest"></div>
+    </div>
+  </section>
+</div>
+
+<!-- BOOK -->
+<div data-view="book" hidden>
+  <div class="wrap page-head">
+    <div class="eyebrow">Booking enquiry</div>
+    <h1>Tell us where you want to go</h1>
+    <p>Fill in your details and a travel planner will contact you within 24 hours with options and prices. There's no cost or commitment.</p>
+  </div>
+  <section class="block" style="padding-top:20px">
+    <div class="wrap book-grid">
+      <div class="card" id="bookCard">
+        <form id="bookForm" class="form" novalidate>
+          <div class="f full" data-f="fullname">
+            <label for="fullname">Full name <span class="req">*</span></label>
+            <input id="fullname" name="fullname" autocomplete="name" placeholder="e.g. Amara Okafor">
+            <div class="err">Enter your full name (first and last).</div>
+          </div>
+          <div class="f" data-f="email">
+            <label for="email">Email address <span class="req">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+            <div class="err">Enter a valid email, like name@example.com.</div>
+          </div>
+          <div class="f" data-f="phone">
+            <label for="phone">Phone number <span class="req">*</span></label>
+            <div class="phone">
+              <select id="dial" name="dial" aria-label="Country calling code"></select>
+              <input id="phone" name="phone" type="tel" autocomplete="tel-national" placeholder="712 345 678">
+            </div>
+            <div class="err">Enter a phone number of 6 to 14 digits.</div>
+            <div class="hint">WhatsApp numbers are welcome.</div>
+          </div>
+          <div class="f full" data-f="destination">
+            <label for="destination">Destination / country of visit <span class="req">*</span></label>
+            <input id="destination" name="destination" list="countryList" placeholder="Start typing a country, e.g. Kenya, Japan, Italy">
+            <div class="err">Tell us which country you want to visit.</div>
+            <div class="hint">Visiting several countries? List them separated by commas.</div>
+          </div>
+          <div class="f" data-f="from">
+            <label for="from">Travelling from</label>
+            <input id="from" name="from" list="countryList" placeholder="Your home country">
+          </div>
+          <div class="f" data-f="travellers">
+            <label for="travellers">Travellers</label>
+            <select id="travellers" name="travellers">
+              <option>1 adult</option><option selected>2 adults</option><option>2 adults + children</option><option>3–5 people</option><option>6–10 people</option><option>Group (10+)</option>
+            </select>
+          </div>
+          <div class="f" data-f="start">
+            <label for="start">Preferred start date</label>
+            <input id="start" name="start" type="date">
+          </div>
+          <div class="f" data-f="budget">
+            <label for="budget">Budget per person</label>
+            <select id="budget" name="budget">
+              <option value="">Not sure yet</option><option>Under $1,500</option><option>$1,500 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option>
+            </select>
+          </div>
+          <div class="f full" data-f="message">
+            <label for="message">Anything else we should know?</label>
+            <textarea id="message" name="message" placeholder="Interests, special occasions, tours or stays you liked on this site…"></textarea>
+          </div>
+          <label class="check full" data-f="consent"><input type="checkbox" id="consent" name="consent"> <span>I agree to be contacted by email, phone or WhatsApp about this enquiry. <span class="req" style="color:var(--danger)">*</span></span></label>
+          <p class="err full" id="consentErr" style="display:none;color:var(--danger);font-size:13px;margin-top:-8px">Please tick the box so we can contact you.</p>
+          <div class="form-actions full">
+            <button type="submit" class="btn btn-accent" id="submitBtn">Send enquiry</button>
+            <span class="result-count">Fields marked <span style="color:var(--danger)">*</span> are required.</span>
+          </div>
+        </form>
+        <div id="successBox" class="success" hidden>
+          <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h2 style="font-size:28px">Thank you, <span id="sName"></span></h2>
+          <p style="color:var(--muted);max-width:46ch">Your enquiry for <b id="sDestOut"></b> has been received. A planner will contact you at <b id="sEmail"></b> within 24 hours. Keep this reference:</p>
+          <div class="ref" id="sRef"></div>
+          <p class="notice" id="demoNote" hidden>Preview mode: this page isn't connected to an inbox yet, so the enquiry was not sent anywhere. Set <span class="mono">FORM_ENDPOINT</span> in the page script to start receiving enquiries.</p>
+          <button class="btn btn-ghost" id="newEnquiry" type="button">Send another enquiry</button>
+        </div>
+      </div>
+
+      <aside>
+        <div class="pass" aria-label="Enquiry summary">
+          <div class="pass-top"><span class="mono">WAYMARK · ENQUIRY</span><span class="mono" id="pRef">WM-······</span></div>
+          <div class="pass-route">
+            <div><div class="iata" id="pFrom">YOU</div><small id="pFromName">Your country</small></div>
+            <div class="line"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+            <div style="text-align:right"><div class="iata" id="pTo">???</div><small id="pToName" style="margin-left:auto">Destination</small></div>
+          </div>
+          <div class="perf"></div>
+          <dl>
+            <div><dt>Passenger</dt><dd id="pName">—</dd></div>
+            <div><dt>Travellers</dt><dd id="pTrav">2 adults</dd></div>
+            <div><dt>Departs</dt><dd id="pDate">Flexible</dd></div>
+            <div><dt>Budget</dt><dd id="pBudget">Not sure yet</dd></div>
+          </dl>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+        <div class="card" style="margin-top:18px;padding:22px">
+          <h3 style="font-size:18px">Prefer to talk to someone?</h3>
+          <div class="contact-list">
+            <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="mono" style="user-select:all">+254 700 000 000</span></div>
+            <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><span class="mono" style="user-select:all">hello@waymarkjourneys.com</span></div>
+            <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Mon–Sat, 8:00–20:00 EAT (UTC+3)</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="brand" href="#home"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--teal)"/><path d="M16 6 L20 16 L16 26 L12 16 Z" fill="var(--accent)"/><circle cx="16" cy="16" r="2.4" fill="var(--surface)"/></svg>Waymark</a>
+      <p style="color:var(--muted);font-size:14px;margin-top:12px;max-width:34ch">Tours, stays and tailor-made trips for international travellers.</p>
+    </div>
+    <div><h4>Explore</h4><ul><li><a href="#stays">Stays</a></li><li><a href="#tours">Tours</a></li><li><a href="#destinations">Destinations</a></li></ul></div>
+    <div><h4>Plan</h4><ul><li><a href="#book">Booking enquiry</a></li><li><a href="#book">Group travel</a></li><li><a href="#book">Honeymoons</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li class="mono" style="font-size:13px">+254 700 000 000</li><li class="mono" style="font-size:13px">hello@waymarkjourneys.com</li><li>Nairobi, Kenya</li></ul></div>
+  </div>
+  <div class="wrap legal"><span>© <span id="yr"></span> Waymark Journeys. Listings and prices shown are samples.</span><span>Privacy · Terms · Cookies</span></div>
+</footer>
+
+<dialog id="stayModal" aria-labelledby="mTitle">
+  <div style="position:relative">
+    <div class="modal-art" id="mArt"></div>
+    <button class="modal-close" id="mClose" aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <div>
+      <div class="eyebrow" id="mEyebrow"></div>
+      <h2 id="mTitle" style="font-size:26px;margin-top:6px"></h2>
+      <p id="mDesc" style="color:var(--muted);margin-top:8px"></p>
+    </div>
+    <div class="amen" id="mAmen"></div>
+    <div style="overflow-x:auto">
+      <table class="compare"><thead><tr><th>Partner</th><th>Cancellation</th><th style="text-align:right">Per night</th></tr></thead><tbody id="mCompare"></tbody></table>
+    </div>
+    <div class="form-actions"><button class="btn btn-accent" id="mBook">Enquire about this stay</button><button class="btn btn-ghost" id="mCancel">Keep browsing</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<datalist id="destList"></datalist>
+<datalist id="countryList"></datalist>
+
+<script>
+/* ===== Configuration =====
+   To receive enquiries when you host this site, create a free form endpoint
+   (e.g. Formspree, Web3Forms, Getform) and paste its URL here. */
+const FORM_ENDPOINT = "";
+
+/* ===== Data ===== */
+const DEST = [
+  {c:"Kenya",city:"Nairobi & Maasai Mara",iata:"NBO",region:"Africa",type:"Safari",best:"Jul–Oct",from:1450,pal:["#F6B25E","#E9774A","#7A5A2E","#3E2F1C"],scene:"savanna"},
+  {c:"Tanzania",city:"Zanzibar",iata:"ZNZ",region:"Africa",type:"Island",best:"Jun–Oct",from:1290,pal:["#8FD6E8","#FCE4B0","#1E8FA6","#E8D2A0"],scene:"island"},
+  {c:"South Africa",city:"Cape Town",iata:"CPT",region:"Africa",type:"City",best:"Nov–Mar",from:1380,pal:["#9CC7E6","#F1D6B8","#3F6C8A","#2C4A5E"],scene:"mountain"},
+  {c:"Morocco",city:"Marrakech & Sahara",iata:"RAK",region:"Africa",type:"Desert",best:"Mar–May",from:980,pal:["#F7C88E","#F09A5B","#D9853F","#B5622C"],scene:"desert"},
+  {c:"Portugal",city:"Lisbon",iata:"LIS",region:"Europe",type:"City",best:"Apr–Jun",from:890,pal:["#BFE0F2","#FFE3B8","#E07B54","#2F6E91"],scene:"city"},
+  {c:"Italy",city:"Rome & Amalfi",iata:"FCO",region:"Europe",type:"City",best:"May–Sep",from:1150,pal:["#F8D7A8","#F2A97A","#C8694A","#6E8C9E"],scene:"city"},
+  {c:"Greece",city:"Santorini",iata:"JTR",region:"Europe",type:"Island",best:"May–Oct",from:1240,pal:["#A9D8F5","#FFFFFF","#2A73B8","#EDE6DA"],scene:"island"},
+  {c:"Iceland",city:"Reykjavík",iata:"KEF",region:"Europe",type:"Mountain",best:"Jun–Aug",from:1690,pal:["#2B3F66","#6A9FB5","#DDE8EE","#203047"],scene:"mountain"},
+  {c:"Japan",city:"Tokyo & Kyoto",iata:"HND",region:"Asia",type:"City",best:"Mar–May",from:1820,pal:["#FBD3D9","#F5A3B4","#D9506A","#3D4A66"],scene:"mountain"},
+  {c:"Thailand",city:"Phuket",iata:"HKT",region:"Asia",type:"Beach",best:"Nov–Apr",from:940,pal:["#FFD39A","#FF9F7A","#1FA3A3","#0F6F72"],scene:"sea"},
+  {c:"Indonesia",city:"Bali",iata:"DPS",region:"Asia",type:"Island",best:"Apr–Oct",from:1010,pal:["#C9E7C1","#FFE0A3","#3E8E5C","#22603A"],scene:"island"},
+  {c:"Maldives",city:"Malé atolls",iata:"MLE",region:"Asia",type:"Beach",best:"Dec–Apr",from:2350,pal:["#BDEBF2","#FFF4D6","#20B5C9","#0C8AA0"],scene:"sea"},
+  {c:"United Arab Emirates",city:"Dubai",iata:"DXB",region:"Middle East",type:"City",best:"Nov–Mar",from:1120,pal:["#FFDDAE","#F7B072","#7E8CA3","#3F4B60"],scene:"city"},
+  {c:"Peru",city:"Cusco & Machu Picchu",iata:"CUZ",region:"Americas",type:"Mountain",best:"May–Sep",from:1640,pal:["#CFE5D8","#F3DDB3","#5D8A6A","#33503D"],scene:"mountain"},
+  {c:"Mexico",city:"Tulum & Cancún",iata:"CUN",region:"Americas",type:"Beach",best:"Dec–Apr",from:1060,pal:["#FFE1A8","#FFB38A","#25B0B0","#127E86"],scene:"sea"},
+  {c:"Canada",city:"Vancouver & Banff",iata:"YVR",region:"Americas",type:"Mountain",best:"Jun–Sep",from:1580,pal:["#CFE3F0","#9EC1D9","#3F6E5A","#264536"],scene:"mountain"}
+];
+const byIata = Object.fromEntries(DEST.map(d=>[d.iata,d]));
+
+const STAYS = [
+  {id:1,d:"NBO",t:"Safari",name:"Acacia Ridge Tented Camp",loc:"Maasai Mara, Kenya",rating:4.94,rev:212,price:420,guests:2,beds:"1 king bed",amen:["Full board","Game drives","Private deck","Wi-Fi in lounge"],desc:"Canvas suites on a ridge above the Mara River, with two game drives a day and dinners around the fire."},
+  {id:2,d:"ZNZ",t:"Beach",name:"Coral Lane Beach Villa",loc:"Nungwi, Zanzibar",rating:4.88,rev:164,price:265,guests:4,beds:"2 bedrooms",amen:["Beachfront","Pool","Breakfast","Airport pickup"],desc:"Whitewashed villa steps from the sand on Zanzibar's north tip, with a plunge pool and sunset terrace."},
+  {id:3,d:"CPT",t:"City",name:"Signal Hill Loft",loc:"De Waterkant, Cape Town",rating:4.81,rev:301,price:145,guests:2,beds:"1 queen bed",amen:["City views","Kitchen","Wi-Fi","Parking"],desc:"Industrial-style loft with views of Table Mountain, walking distance to the V&A Waterfront."},
+  {id:4,d:"RAK",t:"Desert",name:"Dar Zellij Riad",loc:"Medina, Marrakech",rating:4.92,rev:389,price:118,guests:2,beds:"1 double bed",amen:["Rooftop terrace","Breakfast","Hammam","Courtyard pool"],desc:"Restored riad with hand-cut tilework and a rooftop for mint tea above the medina."},
+  {id:5,d:"LIS",t:"City",name:"Alfama Tile House",loc:"Alfama, Lisbon",rating:4.79,rev:256,price:132,guests:3,beds:"2 beds",amen:["River view","Kitchen","Wi-Fi","Washer"],desc:"A tiled townhouse apartment on a quiet stairway lane, near the tram 28 line."},
+  {id:6,d:"JTR",t:"Island",name:"Caldera Cave Suite",loc:"Oia, Santorini",rating:4.97,rev:143,price:510,guests:2,beds:"1 king bed",amen:["Hot tub","Caldera view","Breakfast","Transfers"],desc:"A traditional cave house carved into the cliff with a private hot tub facing the sunset."},
+  {id:7,d:"HND",t:"City",name:"Gion Machiya Townhouse",loc:"Gion, Kyoto",rating:4.9,rev:198,price:240,guests:4,beds:"Futon for 4",amen:["Tatami rooms","Cypress tub","Garden","Wi-Fi"],desc:"A wooden machiya townhouse with a small moss garden, a short walk from Yasaka Shrine."},
+  {id:8,d:"HKT",t:"Beach",name:"Kata Palms Pool Villa",loc:"Kata, Phuket",rating:4.84,rev:277,price:180,guests:4,beds:"2 bedrooms",amen:["Private pool","Sea view","Kitchen","Daily cleaning"],desc:"Hillside villa with an infinity pool looking over Kata Bay, five minutes from the beach."},
+  {id:9,d:"DPS",t:"Island",name:"Ubud Rice-Terrace Bamboo House",loc:"Ubud, Bali",rating:4.95,rev:421,price:155,guests:2,beds:"1 king bed",amen:["Jungle view","Breakfast","Yoga deck","Scooter hire"],desc:"Open-sided bamboo house above the rice terraces, with breakfast brought to your deck."},
+  {id:10,d:"MLE",t:"Beach",name:"Lagoon Overwater Villa",loc:"South Ari Atoll, Maldives",rating:4.98,rev:96,price:890,guests:2,beds:"1 king bed",amen:["Overwater","Snorkel gear","All-inclusive","Seaplane transfer"],desc:"An overwater villa with a glass floor panel and steps straight into the house reef."},
+  {id:11,d:"KEF",t:"Mountain",name:"Aurora Glass Cabin",loc:"South Coast, Iceland",rating:4.87,rev:118,price:310,guests:2,beds:"1 queen bed",amen:["Glass roof","Hot tub","Kitchen","Free parking"],desc:"A small cabin with a glass ceiling for watching the northern lights from bed."},
+  {id:12,d:"CUZ",t:"Mountain",name:"Sacred Valley Adobe Lodge",loc:"Urubamba, Peru",rating:4.86,rev:174,price:135,guests:3,beds:"2 beds",amen:["Mountain view","Breakfast","Garden","Train station shuttle"],desc:"Adobe lodge among Andean peaks, an easy base for the train to Machu Picchu."},
+  {id:13,d:"DXB",t:"City",name:"Marina Sky Apartment",loc:"Dubai Marina, UAE",rating:4.76,rev:332,price:198,guests:4,beds:"2 bedrooms",amen:["Pool","Gym","Marina view","Metro nearby"],desc:"High-floor apartment with marina views, a rooftop pool and the beach a short walk away."},
+  {id:14,d:"CUN",t:"Beach",name:"Casa Cenote Treehouse",loc:"Tulum, Mexico",rating:4.89,rev:207,price:210,guests:2,beds:"1 king bed",amen:["Jungle setting","Bikes","Breakfast","Near cenotes"],desc:"A jungle treehouse with an outdoor rain shower, cycling distance from Tulum's beaches."},
+  {id:15,d:"YVR",t:"Mountain",name:"Bow River Log Chalet",loc:"Banff, Canada",rating:4.91,rev:159,price:345,guests:6,beds:"3 bedrooms",amen:["Fireplace","Hot tub","Mountain view","Ski storage"],desc:"Log chalet with a stone fireplace and views of Cascade Mountain, ten minutes from town."},
+  {id:16,d:"FCO",t:"City",name:"Positano Lemon Terrace",loc:"Positano, Amalfi Coast",rating:4.93,rev:186,price:295,guests:2,beds:"1 queen bed",amen:["Sea view","Terrace","Breakfast","Boat tours"],desc:"Pastel apartment with a lemon-tree terrace over the bay of Positano."}
+];
+const PARTNERS = [["BookNest","Free cancellation",1],["StayPort","Pay at property",1.07],["RoamDesk","Non-refundable",1.13]];
+
+const TOURS = [
+  {id:"t1",title:"Great Migration Safari",d:"NBO",days:7,route:["NBO","Maasai Mara","Lake Nakuru","Amboseli"],inc:["Game drives","Park fees","Full board","4x4 Land Cruiser"],price:2890},
+  {id:"t2",title:"Spice Island & Serengeti",d:"ZNZ",days:10,route:["JRO","Serengeti","Ngorongoro","ZNZ"],inc:["Domestic flight","Lodges","Spice tour","Beach stay"],price:3950},
+  {id:"t3",title:"Kyoto, Tokyo & Mt Fuji",d:"HND",days:9,route:["HND","Hakone","Kyoto","Nara","Osaka"],inc:["JR rail pass","Ryokan night","Tea ceremony","English guide"],price:3420},
+  {id:"t4",title:"Imperial Cities & Sahara Camp",d:"RAK",days:8,route:["CMN","Fes","Merzouga","RAK"],inc:["Desert camp","Camel trek","Riads","Private driver"],price:1780},
+  {id:"t5",title:"Amalfi & Rome Classics",d:"FCO",days:7,route:["FCO","Rome","Pompeii","Positano"],inc:["Vatican tickets","Boat day","Boutique hotels","Rail transfers"],price:2650},
+  {id:"t6",title:"Bali Temples & Islands",d:"DPS",days:6,route:["DPS","Ubud","Nusa Penida","Seminyak"],inc:["Villa stays","Fast boat","Temple guide","Breakfast"],price:1290},
+  {id:"t7",title:"Ring Road & Northern Lights",d:"KEF",days:5,route:["KEF","Golden Circle","Vík","Jökulsárlón"],inc:["Aurora hunt","Glacier hike","Hotels","Minibus"],price:2240},
+  {id:"t8",title:"Inca Trail to Machu Picchu",d:"CUZ",days:8,route:["LIM","CUZ","Sacred Valley","Machu Picchu"],inc:["Trail permits","Porters","Train","Hotels"],price:2480},
+  {id:"t9",title:"Cape Town & Garden Route",d:"CPT",days:9,route:["CPT","Hermanus","Knysna","Addo"],inc:["Self-drive car","Winery tour","Safari day","Guesthouses"],price:2120}
+];
+
+const COUNTRIES = "Afghanistan,Albania,Algeria,Andorra,Angola,Antigua and Barbuda,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahamas,Bahrain,Bangladesh,Barbados,Belarus,Belgium,Belize,Benin,Bhutan,Bolivia,Bosnia and Herzegovina,Botswana,Brazil,Brunei,Bulgaria,Burkina Faso,Burundi,Cabo Verde,Cambodia,Cameroon,Canada,Central African Republic,Chad,Chile,China,Colombia,Comoros,Congo,Costa Rica,Côte d'Ivoire,Croatia,Cuba,Cyprus,Czechia,Democratic Republic of the Congo,Denmark,Djibouti,Dominica,Dominican Republic,Ecuador,Egypt,El Salvador,Equatorial Guinea,Eritrea,Estonia,Eswatini,Ethiopia,Fiji,Finland,France,Gabon,Gambia,Georgia,Germany,Ghana,Greece,Grenada,Guatemala,Guinea,Guinea-Bissau,Guyana,Haiti,Honduras,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kiribati,Kuwait,Kyrgyzstan,Laos,Latvia,Lebanon,Lesotho,Liberia,Libya,Liechtenstein,Lithuania,Luxembourg,Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Marshall Islands,Mauritania,Mauritius,Mexico,Micronesia,Moldova,Monaco,Mongolia,Montenegro,Morocco,Mozambique,Myanmar,Namibia,Nauru,Nepal,Netherlands,New Zealand,Nicaragua,Niger,Nigeria,North Korea,North Macedonia,Norway,Oman,Pakistan,Palau,Palestine,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Qatar,Romania,Russia,Rwanda,Saint Kitts and Nevis,Saint Lucia,Saint Vincent and the Grenadines,Samoa,San Marino,São Tomé and Príncipe,Saudi Arabia,Senegal,Serbia,Seychelles,Sierra Leone,Singapore,Slovakia,Slovenia,Solomon Islands,Somalia,South Africa,South Korea,South Sudan,Spain,Sri Lanka,Sudan,Suriname,Sweden,Switzerland,Syria,Taiwan,Tajikistan,Tanzania,Thailand,Timor-Leste,Togo,Tonga,Trinidad and Tobago,Tunisia,Türkiye,Turkmenistan,Tuvalu,Uganda,Ukraine,United Arab Emirates,United Kingdom,United States,Uruguay,Uzbekistan,Vanuatu,Vatican City,Venezuela,Vietnam,Yemen,Zambia,Zimbabwe".split(",");
+
+const DIALS = [["+1","US/CA"],["+44","UK"],["+254","KE"],["+255","TZ"],["+256","UG"],["+250","RW"],["+251","ET"],["+27","ZA"],["+234","NG"],["+233","GH"],["+20","EG"],["+212","MA"],["+971","AE"],["+966","SA"],["+974","QA"],["+91","IN"],["+92","PK"],["+86","CN"],["+81","JP"],["+82","KR"],["+65","SG"],["+60","MY"],["+66","TH"],["+62","ID"],["+63","PH"],["+61","AU"],["+64","NZ"],["+49","DE"],["+33","FR"],["+39","IT"],["+34","ES"],["+351","PT"],["+31","NL"],["+32","BE"],["+41","CH"],["+46","SE"],["+47","NO"],["+45","DK"],["+353","IE"],["+48","PL"],["+30","GR"],["+90","TR"],["+7","RU"],["+55","BR"],["+52","MX"],["+54","AR"],["+57","CO"],["+51","PE"],["+56","CL"]];
+
+const RATES = {USD:[1,"$"],EUR:[0.92,"€"],GBP:[0.79,"£"],KES:[129,"KES "],AED:[3.67,"AED "]};
+let currency = "USD";
+try{ const c = localStorage.getItem("wm-cur"); if(c && RATES[c]) currency = c; }catch(e){}
+
+/* ===== Helpers ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function money(usd){
+  const [r,sym] = RATES[currency];
+  const v = Math.round(usd*r);
+  return sym + v.toLocaleString("en-US");
+}
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* Procedural landscape illustrations (no external images needed) */
+let sceneId = 0;
+function scene(d, variant=0){
+  const [sky1,sky2,mid,deep] = d.pal; const id="g"+(sceneId++);
+  const sunX = 70 + ((d.iata.charCodeAt(0)+variant*37)%160);
+  let land = "";
+  switch(d.scene){
+    case "savanna":
+      land = `<rect y="120" width="300" height="60" fill="${mid}"/><path d="M0 125 Q80 112 160 122 T300 118 V180 H0Z" fill="${deep}" opacity=".55"/>
+      <g fill="${deep}"><rect x="${200-variant*40}" y="92" width="4" height="32"/><ellipse cx="${202-variant*40}" cy="90" rx="28" ry="7"/><rect x="${70+variant*30}" y="104" width="3" height="20"/><ellipse cx="${71+variant*30}" cy="102" rx="16" ry="5"/></g>`; break;
+    case "island":
+      land = `<rect y="118" width="300" height="62" fill="${mid}"/><path d="M0 130 H300" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M0 148 H300" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+      <ellipse cx="${190-variant*50}" cy="120" rx="60" ry="10" fill="${deep}"/><path d="M${185-variant*50} 118 q4 -30 -6 -46" stroke="#4a3a26" stroke-width="3" fill="none"/><g fill="#2f7d4f"><path d="M${179-variant*50} 72 q-22 -2 -30 10 q16 -6 30 -10z"/><path d="M${179-variant*50} 72 q20 -8 32 4 q-16 -4 -32 -4z"/><path d="M${179-variant*50} 72 q-6 -18 6 -26 q-4 14 -6 26z"/></g>`; break;
+    case "mountain":
+      land = `<path d="M0 130 L60 70 L95 100 L150 40 L210 105 L245 80 L300 120 V180 H0Z" fill="${mid}"/><path d="M150 40 L168 64 L158 60 L150 70 L142 60 L134 62Z" fill="#fff" opacity=".85"/><path d="M0 150 Q100 125 200 145 T300 140 V180 H0Z" fill="${deep}"/>`; break;
+    case "desert":
+      land = `<path d="M0 120 Q70 95 140 118 T300 110 V180 H0Z" fill="${mid}"/><path d="M0 145 Q90 118 180 140 T300 135 V180 H0Z" fill="${deep}"/>`; break;
+    case "city":
+      let b=""; let x=0; let i=0; while(x<300){ const w=18+((i*7+d.iata.charCodeAt(1))%20); const h=30+((i*13+variant*11+d.iata.charCodeAt(2))%60); b+=`<rect x="${x}" y="${150-h}" width="${w-3}" height="${h+30}" fill="${i%2?mid:deep}"/>`; x+=w; i++; }
+      land = b + `<rect y="148" width="300" height="32" fill="${deep}"/>`; break;
+    default:
+      land = `<rect y="112" width="300" height="68" fill="${mid}"/><rect y="150" width="300" height="30" fill="${sky2}" opacity=".9"/><path d="M0 125 H300 M0 138 H300" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;
+  }
+  return `<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs><rect width="300" height="180" fill="url(#${id})"/><circle cx="${sunX}" cy="${58+variant*8}" r="20" fill="#fff" opacity=".7"/>${land}</svg>`;
+}
+
+/* ===== Renderers ===== */
+function destCard(d){
+  return `<button class="dest" data-dest="${esc(d.c)}" aria-label="Enquire about ${esc(d.c)}">
+    <div class="art">${scene(d)}</div><span class="code">${d.iata}</span>
+    <div class="body"><h3>${esc(d.c)}</h3><div class="meta"><span>${esc(d.city)}</span></div>
+    <div class="meta"><span>Best: ${d.best}</span><span>from <b style="color:var(--ink)">${money(d.from)}</b></span></div></div></button>`;
+}
+function stayCard(s){
+  const d = byIata[s.d]; const best = s.price; const high = Math.round(s.price*PARTNERS[2][2]);
+  const fav = favs.has(s.id);
+  return `<article class="stay" tabindex="0" data-stay="${s.id}" aria-label="${esc(s.name)}">
+    <div class="art">${scene(d, s.id%3)}<span class="badge">${esc(s.t)}</span>
+      <button class="heart" data-fav="${s.id}" aria-pressed="${fav}" aria-label="Save ${esc(s.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+    <div class="row"><h3>${esc(s.name)}</h3><span class="rating"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent)"><path d="m12 2 3 7 7 .6-5.3 4.6L18.4 22 12 18 5.6 22l1.7-7.8L2 9.6 9 9z"/></svg>${s.rating.toFixed(2)}</span></div>
+    <p class="loc">${esc(s.loc)} · ${s.guests} guests · ${esc(s.beds)}</p>
+    <div class="price-line"><b>${money(best)}</b><span>night</span><s>${money(high)}</s><span class="deal">SAVE ${Math.round((1-best/high)*100)}%</span></div>
+  </article>`;
+}
+function tourCard(t){
+  const d = byIata[t.d];
+  return `<article class="tour"><div class="art">${scene(d,1)}<span class="days">${t.days} DAYS</span></div>
+    <div class="body"><div class="eyebrow">${esc(d.c)}</div><h3>${esc(t.title)}</h3>
+    <div class="route">${t.route.map(esc).join(' <i>→</i> ')}</div>
+    <ul>${t.inc.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+    <div class="foot"><div><small>From, per person</small><b>${money(t.price)}</b></div><button class="btn btn-ink" data-tour="${t.id}">Enquire</button></div></div></article>`;
+}
+
+/* Stays filtering */
+let favs = new Set(); try{ favs = new Set(JSON.parse(localStorage.getItem("wm-favs")||"[]")); }catch(e){}
+const stayTypes = ["All","Saved","Safari","Beach","Island","City","Mountain","Desert"];
+let stayType = "All", stayQ = "", staySort = "rec";
+function renderStays(){
+  let list = STAYS.filter(s=>{
+    if(stayType==="Saved" && !favs.has(s.id)) return false;
+    if(stayType!=="All" && stayType!=="Saved" && s.t!==stayType) return false;
+    if(stayQ){ const q=stayQ.toLowerCase(); const d=byIata[s.d]; if(!(s.loc+" "+d.c+" "+d.city+" "+s.name).toLowerCase().includes(q)) return false; }
+    return true;
+  });
+  if(staySort==="low") list.sort((a,b)=>a.price-b.price);
+  if(staySort==="high") list.sort((a,b)=>b.price-a.price);
+  if(staySort==="rating") list.sort((a,b)=>b.rating-a.rating);
+  $("#allStays").innerHTML = list.length ? list.map(stayCard).join("") : `<div class="empty">No stays match${stayQ?` “${esc(stayQ)}”`:""}. Try another filter, or <a href="#book">ask a planner</a> to find one for you.</div>`;
+  $("#stayCount").textContent = `${list.length} ${list.length===1?"stay":"stays"}${stayQ?` for “${stayQ}”`:""}`;
+  $("#stayChips").innerHTML = stayTypes.map(t=>`<button class="chip" aria-pressed="${t===stayType}" data-stype="${t}">${t}${t==="Saved"&&favs.size?` (${favs.size})`:""}</button>`).join("");
+}
+let tourLen = "Any";
+function renderTours(){
+  const lens = ["Any","Up to 6 days","7–8 days","9+ days"];
+  $("#tourChips").innerHTML = lens.map(l=>`<button class="chip" aria-pressed="${l===tourLen}" data-tlen="${l}">${l}</button>`).join("");
+  const list = TOURS.filter(t=> tourLen==="Any" || (tourLen==="Up to 6 days"&&t.days<=6) || (tourLen==="7–8 days"&&t.days>=7&&t.days<=8) || (tourLen==="9+ days"&&t.days>=9));
+  $("#allTours").innerHTML = list.map(tourCard).join("");
+}
+let region = "All";
+function renderDest(){
+  const regions = ["All",...new Set(DEST.map(d=>d.region))];
+  $("#regionChips").innerHTML = regions.map(r=>`<button class="chip" aria-pressed="${r===region}" data-region="${r}">${r}</button>`).join("");
+  $("#allDest").innerHTML = DEST.filter(d=>region==="All"||d.region===region).map(destCard).join("");
+}
+function renderHome(){
+  $("#homeDest").innerHTML = DEST.slice(0,8).map(destCard).join("");
+  $("#homeStays").innerHTML = [1,6,9,10].map(id=>stayCard(STAYS.find(s=>s.id===id))).join("");
+  $("#homeTours").innerHTML = TOURS.slice(0,3).map(tourCard).join("");
+  $("#heroT1").innerHTML = scene(byIata.NBO,0);
+  $("#heroT2").innerHTML = scene(byIata.JTR,1);
+}
+function renderAll(){ sceneId=0; renderHome(); renderStays(); renderTours(); renderDest(); updatePass(); }
+
+/* ===== Router ===== */
+const VIEWS = ["home","stays","tours","destinations","book"];
+function route(){
+  const h = location.hash.replace("#","") || "home";
+  const v = VIEWS.includes(h) ? h : "home";
+  document.querySelectorAll("[data-view]").forEach(el=> el.hidden = el.dataset.view!==v);
+  document.querySelectorAll("[data-nav]").forEach(a=> a.dataset.nav===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  $("#navLinks").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false");
+  window.scrollTo(0,0);
+  document.title = v==="home" ? "Waymark Journeys" : `${v==="book"?"Book a trip":v[0].toUpperCase()+v.slice(1)} · Waymark Journeys`;
+}
+window.addEventListener("hashchange", route);
+
+function goBook(dest, note){
+  if(dest){ $("#destination").value = dest; $("#destination").closest(".f").classList.remove("invalid"); }
+  if(note){ const m=$("#message"); if(!m.value.includes(note)) m.value = (m.value? m.value+"\n":"") + note; }
+  updatePass();
+  if(location.hash==="#book") route(); else location.hash="book";
+  setTimeout(()=>$("#fullname").focus({preventScroll:true}),50);
+}
+
+/* ===== Events ===== */
+document.addEventListener("click", e=>{
+  const fav = e.target.closest("[data-fav]");
+  if(fav){ e.stopPropagation(); const id=+fav.dataset.fav; favs.has(id)?favs.delete(id):favs.add(id);
+    try{ localStorage.setItem("wm-favs", JSON.stringify([...favs])); }catch(_){}
+    document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>b.setAttribute("aria-pressed", favs.has(id)));
+    toast(favs.has(id) ? "Saved to your list" : "Removed from your list");
+    if(stayType==="Saved") renderStays(); else $("#stayChips").innerHTML = stayTypes.map(t=>`<button class="chip" aria-pressed="${t===stayType}" data-stype="${t}">${t}${t==="Saved"&&favs.size?` (${favs.size})`:""}</button>`).join("");
+    return; }
+  const st = e.target.closest("[data-stay]"); if(st){ openStay(+st.dataset.stay); return; }
+  const de = e.target.closest("[data-dest]"); if(de){ goBook(de.dataset.dest); return; }
+  const to = e.target.closest("[data-tour]"); if(to){ const t=TOURS.find(x=>x.id===to.dataset.tour); goBook(byIata[t.d].c, `Interested in the tour: ${t.title} (${t.days} days).`); return; }
+  const c1 = e.target.closest("[data-stype]"); if(c1){ stayType=c1.dataset.stype; renderStays(); return; }
+  const c2 = e.target.closest("[data-tlen]"); if(c2){ tourLen=c2.dataset.tlen; renderTours(); return; }
+  const c3 = e.target.closest("[data-region]"); if(c3){ region=c3.dataset.region; renderDest(); return; }
+});
+document.addEventListener("keydown", e=>{
+  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-stay]")){ e.preventDefault(); openStay(+e.target.dataset.stay); }
+});
+$("#menuBtn").addEventListener("click", ()=>{ const o=$("#navLinks").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); });
+$("#currency").value = currency;
+$("#currency").addEventListener("change", e=>{ currency=e.target.value; try{localStorage.setItem("wm-cur",currency)}catch(_){} renderAll(); toast(`Prices shown in ${currency} (approximate)`); });
+$("#stayQuery").addEventListener("input", e=>{ stayQ=e.target.value.trim(); renderStays(); });
+$("#staySort").addEventListener("change", e=>{ staySort=e.target.value; renderStays(); });
+
+$("#heroSearch").addEventListener("submit", e=>{
+  e.preventDefault();
+  const q = $("#sDest").value.trim(); const a=$("#sIn").value, b=$("#sOut").value;
+  if(a && b && b<=a){ toast("Check-out must be after check-in"); $("#sOut").focus(); return; }
+  stayQ = q; $("#stayQuery").value = q; stayType="All"; renderStays();
+  if(a) $("#start").value = a;
+  location.hash = "stays";
+});
+
+/* Stay modal */
+const modal = $("#stayModal"); let current = null;
+function openStay(id){
+  const s = STAYS.find(x=>x.id===id); const d=byIata[s.d]; current=s;
+  $("#mArt").innerHTML = scene(d, s.id%3);
+  $("#mEyebrow").textContent = `${s.t} · ${d.iata} · ★ ${s.rating.toFixed(2)} (${s.rev} reviews)`;
+  $("#mTitle").textContent = s.name;
+  $("#mDesc").textContent = `${s.loc}. ${s.desc} Sleeps ${s.guests}, ${s.beds}.`;
+  $("#mAmen").innerHTML = s.amen.map(a=>`<span>${esc(a)}</span>`).join("");
+  $("#mCompare").innerHTML = PARTNERS.map(([p,c,m],i)=>`<tr class="${i===0?"best":""}"><td>${p}</td><td>${c}</td><td class="num">${money(Math.round(s.price*m))}</td></tr>`).join("");
+  if(typeof modal.showModal==="function") modal.showModal(); else modal.setAttribute("open","");
+}
+function closeModal(){ modal.close ? modal.close() : modal.removeAttribute("open"); }
+$("#mClose").addEventListener("click", closeModal);
+$("#mCancel").addEventListener("click", closeModal);
+modal.addEventListener("click", e=>{ if(e.target===modal) closeModal(); });
+$("#mBook").addEventListener("click", ()=>{ const s=current; closeModal(); goBook(byIata[s.d].c, `Interested in the stay: ${s.name} (${s.loc}).`); });
+
+/* ===== Booking form ===== */
+$("#dial").innerHTML = DIALS.map(([c,n])=>`<option value="${c}">${n} ${c}</option>`).join("");
+$("#dial").value = "+1";
+$("#countryList").innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}">`).join("");
+$("#destList").innerHTML = DEST.map(d=>`<option value="${esc(d.c)}">${esc(d.city)}</option>`).join("");
+$("#start").min = new Date().toISOString().slice(0,10);
+$("#sIn").min = $("#sOut").min = $("#start").min;
+
+const RULES = {
+  fullname: v => v.trim().split(/\s+/).filter(Boolean).length>=2 && v.trim().length<=80,
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+  phone: v => { const n=v.replace(/[\s\-().]/g,""); return /^\d{6,14}$/.test(n.replace(/^0/,"")) || /^\d{6,14}$/.test(n); },
+  destination: v => v.trim().length>=2
+};
+function validateField(name){
+  const el = $("#"+name); const ok = RULES[name](el.value);
+  el.closest(".f").classList.toggle("invalid", !ok); el.setAttribute("aria-invalid", !ok);
+  return ok;
+}
+Object.keys(RULES).forEach(n=>{
+  $("#"+n).addEventListener("blur", ()=>{ if($("#"+n).value) validateField(n); });
+  $("#"+n).addEventListener("input", ()=>{ if($("#"+n).closest(".f").classList.contains("invalid")) validateField(n); updatePass(); });
+});
+["from","travellers","start","budget"].forEach(n=>$("#"+n).addEventListener("input", updatePass));
+
+function codeFor(country){
+  const c = (country||"").trim().toLowerCase(); if(!c) return null;
+  const d = DEST.find(x=>x.c.toLowerCase()===c || x.city.toLowerCase().includes(c));
+  if(d) return d.iata;
+  return c.replace(/[^a-z]/g,"").slice(0,3).toUpperCase() || null;
+}
+function newRef(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let r="WM-"; for(let i=0;i<6;i++) r+=a[Math.floor(Math.random()*a.length)]; return r; }
+let ref = newRef();
+function updatePass(){
+  const dest = $("#destination").value.split(",")[0]; const from = $("#from").value;
+  $("#pRef").textContent = ref;
+  $("#pTo").textContent = codeFor(dest) || "???"; $("#pToName").textContent = dest.trim() || "Destination";
+  $("#pFrom").textContent = codeFor(from) || "YOU"; $("#pFromName").textContent = from.trim() || "Your country";
+  $("#pName").textContent = $("#fullname").value.trim() || "—";
+  $("#pTrav").textContent = $("#travellers").value;
+  const sd = $("#start").value; $("#pDate").textContent = sd ? new Date(sd+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "Flexible";
+  $("#pBudget").textContent = $("#budget").value || "Not sure yet";
+}
+
+$("#bookForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const results = Object.keys(RULES).map(validateField);
+  const consent = $("#consent").checked; $("#consentErr").style.display = consent ? "none" : "block";
+  if(results.includes(false) || !consent){
+    const first = document.querySelector(".f.invalid input, .f.invalid select") || (!consent && $("#consent"));
+    first && first.focus(); toast("Please fix the highlighted fields"); return;
+  }
+  const payload = {
+    reference: ref, fullname: $("#fullname").value.trim(), email: $("#email").value.trim(),
+    phone: $("#dial").value + " " + $("#phone").value.trim(), destination: $("#destination").value.trim(),
+    travelling_from: $("#from").value.trim(), travellers: $("#travellers").value, start_date: $("#start").value,
+    budget: $("#budget").value, message: $("#message").value.trim(), currency, submitted_at: new Date().toISOString()
+  };
+  const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Sending…";
+  let sent = false;
+  if(FORM_ENDPOINT){
+    try{
+      const r = await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+      sent = r.ok;
+      if(!r.ok) throw new Error();
+    }catch(err){
+      btn.disabled=false; btn.textContent="Send enquiry";
+      toast("We couldn't send your enquiry. Check your connection and try again, or email us directly."); return;
+    }
+  }
+  btn.disabled=false; btn.textContent="Send enquiry";
+  $("#sName").textContent = payload.fullname.split(" ")[0];
+  $("#sDestOut").textContent = payload.destination;
+  $("#sEmail").textContent = payload.email;
+  $("#sRef").textContent = ref;
+  $("#demoNote").hidden = sent;
+  $("#bookForm").hidden = true; $("#successBox").hidden = false;
+  $("#bookCard").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#newEnquiry").addEventListener("click", ()=>{
+  $("#bookForm").reset(); $("#dial").value="+1"; ref=newRef(); updatePass();
+  $("#successBox").hidden = true; $("#bookForm").hidden = false; $("#fullname").focus();
+});
+
+$("#yr").textContent = new Date().getFullYear();
+renderAll(); route();
+</script>
+
+</body></html>
